@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<title>Android WebOS</title>
+
+<!-- PWA meta -->
+<meta name="theme-color" content="#000000"/>
+<link rel="manifest" href='data:application/json,{
+  "name":"Android WebOS",
+  "short_name":"AndroidOS",
+  "start_url":".",
+  "display":"standalone",
+  "background_color":"#000000",
+  "theme_color":"#000000"
+}' />
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="AndroidOS"/>
+
+<style>
+html,body{margin:0;height:100%;width:100%;font-family:sans-serif;overflow:hidden;background:#000;color:#fff;}
+body{background:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAA...') center/cover no-repeat;}
+
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:24px;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 8px;font-size:12px;background:rgba(0,0,0,0.4);
+}
+
+.home{
+  position:absolute;top:24px;left:0;right:0;bottom:56px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+  padding:20px;box-sizing:border-box;overflow:auto;
+}
+
+.app{
+  display:flex;flex-direction:column;align-items:center;cursor:pointer;
+  color:#fff;font-size:12px;transition:transform 0.15s;
+}
+.app img{width:48px;height:48px;margin-bottom:6px;border-radius:12px;}
+.app:active{transform:scale(0.95);}
+
+.navbar{
+  position:absolute;bottom:0;left:0;right:0;height:56px;
+  background:rgba(0,0,0,0.4);display:flex;justify-content:space-around;align-items:center;
+}
+.navbar div{width:24px;height:24px;background:#fff;border-radius:50%;}
+
+.modal{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:#111; color:#fff; padding:20px; border-radius:12px;
+  min-width:200px; min-height:150px; display:none; z-index:100;
+}
+.modal h2{margin-top:0; font-size:18px; margin-bottom:12px;}
+.modal button{
+  margin-top:12px;padding:6px 12px;border:none;border-radius:6px;background:#00aaff;color:#fff;cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- Status bar -->
+<div class="statusbar">
+  <div id="clock">--:--</div>
+  <div>🔋100%</div>
+</div>
+
+<!-- Home screen -->
+<div class="home">
+  <div class="app" data-app="Play Store">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA..."/>
+    Play Store
+  </div>
+  <div class="app" data-app="Settings">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA..."/>
+    Settings
+  </div>
+  <div class="app" data-app="Camera">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA..."/>
+    Camera
+  </div>
+  <div class="app" data-app="Messages">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA..."/>
+    Messages
+  </div>
+</div>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div></div><div></div><div></div>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="modal">
+  <h2 id="modal-title"></h2>
+  <p id="modal-text">This is a fake app demo.</p>
+  <button onclick="closeModal()">Close</button>
+</div>
+
+<script>
+// Clock
+function updateClock(){
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.getHours().toString().padStart(2,'0') + ":" +
+    now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock,60000);
+
+// Fake apps
+function openApp(name){
+  document.getElementById("modal-title").textContent = name;
+  document.getElementById("modal").style.display = "block";
+}
+function closeModal(){
+  document.getElementById("modal").style.display = "none";
+}
+
+// App click events
+document.querySelectorAll('.app').forEach(app=>{
+  app.addEventListener('click', ()=> openApp(app.dataset.app));
+});
+
+// Minimal PWA service worker
+if('serviceWorker' in navigator){
+  const sw = `
+    self.addEventListener('install',e=>self.skipWaiting());
+    self.addEventListener('activate',e=>self.clients.claim());
+  `;
+  const blob = new Blob([sw],{type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+</script>
+</body>
+</html>
+
